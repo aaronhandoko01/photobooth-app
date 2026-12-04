@@ -11,6 +11,7 @@ Timers: edit timer_system.yaml (choose layout+frame, countdown per photo, QR tim
 Admin keys (on the Mac keyboard — not on the clicker):
   H   past photos + their QR codes (from the start or QR screen), for guests who missed the timer.
       ▲▼ pick the photo, the QR shows next to it; ■ / back = start screen (goes back by itself after 60 s)
+  S   skip the QR screen, back to start (also the small "skip" button bottom-left, click it with the mouse)
   M   mirror on/off (also the "mirror" button on the choose-your-frame screen). Default off.
   O   rotate the screen (landscape / portrait)
 

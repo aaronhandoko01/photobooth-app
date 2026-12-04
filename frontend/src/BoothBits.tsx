@@ -6,7 +6,7 @@ import { cn } from "./lib/utils";
  * Drawing of the event clicker (■ ▲ ▼ ☀, top to bottom) with what each button does right now.
  * Buttons without a label are dimmed, so guests see at a glance which ones to use.
  */
-export function ClickerLegend({ up, down, confirm, big, className }: { up?: string; down?: string; confirm: string; big?: boolean; className?: string }) {
+export function ClickerLegend({ up, down, confirm, big, callout, className }: { up?: string; down?: string; confirm: string; big?: boolean; callout?: boolean; className?: string }) {
   const rows: { key: string; icon: React.ReactNode; label?: string }[] = [
     { key: "confirm", icon: <span className={cn("block rounded-[3px] border-[3px] border-white", big ? "h-5 w-8" : "h-3.5 w-6")} />, label: confirm },
     { key: "up", icon: <Chevron up big={big} />, label: up },
@@ -25,7 +25,8 @@ export function ClickerLegend({ up, down, confirm, big, className }: { up?: stri
                 "flex items-center justify-center rounded-lg border border-black/40 bg-neutral-500",
                 big ? "h-14 w-[4.5rem]" : "h-10 w-12",
                 r.key === "confirm" && "bg-neutral-400 ring-4 ring-gold",
-                !r.label && "opacity-40",
+                r.key === "confirm" && callout && "clicker-press bg-gold/90",
+                !r.label && (callout ? "opacity-25" : "opacity-40"),
               )}
             >
               {r.icon}

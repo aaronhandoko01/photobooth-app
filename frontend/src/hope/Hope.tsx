@@ -135,7 +135,7 @@ function Particles() {
 }
 
 /** Keepsake-style speech bubble that pops in next to Hope. */
-export function HopeSays({ children, side = "left", className }: { children: ReactNode; side?: "left" | "right" | "top" | "bottomLeft"; className?: string }) {
+export function HopeSays({ children, side = "left", className }: { children: ReactNode; side?: "left" | "right" | "top" | "bottomLeft" | "bottomRight"; className?: string }) {
   // outer: pops in (and takes the caller's position classes) · inner: the bubble, gently swaying with Hope
   return (
     <div className={cn("animate-in zoom-in fade-in relative w-max max-w-56 text-sm duration-300", className)}>
@@ -148,6 +148,7 @@ export function HopeSays({ children, side = "left", className }: { children: Rea
             side === "right" && "-right-[7px] top-1/2 -translate-y-1/2 border-r-2 border-t-2",
             side === "top" && "-bottom-[7px] left-1/2 -translate-x-1/2 border-b-2 border-r-2",
             side === "bottomLeft" && "-bottom-[7px] left-5 border-b-2 border-r-2",
+            side === "bottomRight" && "-bottom-[7px] right-5 border-b-2 border-r-2",
           )}
         />
       </div>

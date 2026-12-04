@@ -7,7 +7,7 @@
  *  - presentation-clicker keys work on every step (useClicker), invisible to mouse users.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, Camera, Users, Maximize, Minimize, RefreshCw, FlipHorizontal2, RotateCw } from "lucide-react";
+import { ArrowLeft, Camera, SkipForward, Users, Maximize, Minimize, RefreshCw, FlipHorizontal2, RotateCw } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { api, ApiError, type CameraList, type CameraStatus, type Config, type HistoryItem } from "./api";
 import { FRAMES, LAYOUTS, drawCover, pngFrame, renderSheet, sheetFor, type FrameStyle, type Layout } from "./lib/booth";
@@ -74,7 +74,7 @@ export default function App() {
   // Presentation clicker: once used, show a gold outline on the option the ▶ button will press.
   const [clicker, setClicker] = useState(true); // gold outline visible from the start (guests use the clicker)
   const [layoutFocus, setLayoutFocus] = useState(0);
-  const [reviewFocus, setReviewFocus] = useState(3); // 0 get my photo · 3 colour tile · 4 B&W tile
+  const [reviewFocus, setReviewFocus] = useState(3); // 3 colour button · 4 B&W button (highlight = preview)
   const [shootFocus, setShootFocus] = useState(0); // after a failed shot: 0 try again · 1 back
   const cancelArmed = useRef(0);
   // Frame designs from photobooth/frames/*.png (replace the built-in frames for their layout)
@@ -384,15 +384,19 @@ export default function App() {
     setRawShots([]);
   }, []);
 
-  const doShare = useCallback(async () => {
-    if (!result || !sessionRef.current) return;
+  /** Upload + show the QR. `pick` = the style just chosen on the review screen (its picture is used right away,
+   *  without waiting for `result` to catch up); without it (try again) the current picture is re-sent. */
+  const doShare = useCallback(async (pick?: Filter) => {
+    const img = pick && variants ? variants[pick] : result;
+    if (!img || !sessionRef.current) return;
+    if (pick) { setFilter(pick); setResult(img); }
     setStep("share");
     setUploading(true);
     setUploadError(false);
     setShareLink(null);
     setLanLink(null);
     try {
-      const blob = await (await fetch(result)).blob();
+      const blob = await (await fetch(img)).blob();
       const r = await api.uploadSheet(sessionRef.current, blob);
       setShareLink(r.link);
     } catch (e) {
@@ -401,7 +405,7 @@ export default function App() {
     } finally {
       setUploading(false);
     }
-  }, [result]);
+  }, [result, variants]);
 
   const finish = useCallback(() => {
     reset();
@@ -435,9 +439,11 @@ export default function App() {
     api.history().then(setHistoryItems).catch(() => setHistoryItems([]));
   };
   // Admin only (keyboard, not on the clicker): H opens the past QR codes — from the start or QR screen.
+  // S skips the QR screen (back to start) once the QR is there — same as the small "skip" button.
   useEffect(() => {
     const onH = (e: KeyboardEvent) => {
       if ((e.key === "h" || e.key === "H") && !e.repeat && (step === "start" || step === "share") && !busyRef.current) openHistory();
+      if ((e.key === "s" || e.key === "S") && !e.repeat && step === "share" && !uploading) finish();
     };
     window.addEventListener("keydown", onH);
     return () => window.removeEventListener("keydown", onH);
@@ -516,11 +522,12 @@ export default function App() {
         else if (shootFocus === 0) void runShoot(shootError.from);
         else { setShootError(null); resumeChoosing(); setStep("frame"); }
         break;
-      case "review": { // top → bottom: colour tile, B&W tile, get my photo (no retake — removed 2026-12-02)
-        const order = [3, 4, 0];
-        if (step1) setReviewFocus((f) => order[cycle(order.indexOf(f), order.length)]!);
-        else if (reviewFocus === 0) void doShare();
-        else { setFilter(reviewFocus === 3 ? "color" : "bw"); setReviewFocus(0); } // pick style → on to "get my photo"
+      case "review": { // colour (top) / B&W (bottom): ▲▼ preview it on the big picture, ■ = choose it → QR
+        if (step1) {
+          const next = reviewFocus === 3 ? 4 : 3;
+          setReviewFocus(next);
+          setFilter(next === 3 ? "color" : "bw");
+        } else void doShare(reviewFocus === 3 ? "color" : "bw");
         break;
       }
       case "share": // no "done" (the timer goes back to start); ■ = try again after a failed upload
@@ -553,7 +560,7 @@ export default function App() {
     : step === "layout" ? { arrows: "move", confirm: layoutFocus >= LAYOUTS.length ? "back" : "select" }
     : step === "frame" ? { arrows: "change frame", confirm: frameBack ? "back" : cameraError ? "reconnect" : "start!" }
     : step === "shoot" ? (shootError ? { arrows: "move", confirm: "select" } : countdown !== null ? { up: "cancel" } : null)
-    : step === "review" ? { arrows: "move", confirm: "select" }
+    : step === "review" ? { arrows: "colour / b&w", confirm: "get my photo" }
     : step === "share" ? (uploadError && !uploading ? { confirm: "try again" } : null)
     : null;
 
@@ -716,17 +723,10 @@ export default function App() {
               <button onClick={begin} className={cn(primary, "animate-pulse px-14 py-6 text-2xl outline-2 outline-offset-4 outline-dashed outline-gold")}>
                 <Camera className="h-7 w-7" /> Tap to start
               </button>
-              <div className="pointer-events-none absolute left-full top-1/2 ml-1 hidden -translate-y-[58%] items-center wide:flex">
-                <Hope mood="happy" size={190} />
-                <HopeSays side="left" className="-ml-12 -mt-12">hi, i&apos;m hope!</HopeSays>
-              </div>
             </div>
-            <div className="relative z-10 mt-8 flex flex-col items-center">
-              <ClickerLegend big confirm="press to start" />
-            </div>
-            <div className="pointer-events-none relative z-10 mt-10 hidden flex-col items-center tall:flex">
-              <HopeSays side="top" className="text-lg">hi, i&apos;m hope!</HopeSays>
-              <Hope mood="happy" size={260} />
+            <div className="relative z-10 mt-8 flex items-center gap-2">
+              <StartHope />
+              <ClickerLegend big callout confirm="press to start" />
             </div>
           </>
         )}
@@ -928,30 +928,31 @@ export default function App() {
                 <>
                   <h2 className="text-2xl font-black text-beige">looking good!</h2>
                   <p className="-mt-3 text-base font-bold text-beige/90">pick your style</p>
-                  <div className="grid w-full grid-cols-2 gap-3">
+                  {/* the buttons ARE the choice: highlight / hover previews it on the big picture, press / click picks it */}
+                  <div className="flex w-full flex-col gap-3">
                     {(["color", "bw"] as Filter[]).map((f, i) => {
-                      const on = filter === f;
+                      const on = reviewFocus === 3 + i;
                       return (
                         <button
                           key={f}
-                          onClick={() => setFilter(f)}
+                          onClick={() => void doShare(f)}
+                          onMouseEnter={() => { setReviewFocus(3 + i); setFilter(f); }}
                           aria-pressed={on}
                           className={cn(
-                            "relative flex flex-col items-center gap-2 rounded-2xl border-4 p-2 pb-3 transition-transform hover:-translate-y-0.5",
+                            "flex items-center gap-4 rounded-2xl border-4 p-2 pr-4 text-left transition-transform hover:-translate-y-0.5",
                             on ? "border-gold bg-cream shadow-[4px_4px_0_var(--ink)]" : "border-ink bg-cream/70 opacity-80",
-                            ring(reviewFocus === 3 + i),
+                            ring(on),
                           )}
                         >
-                          {on && <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-ink bg-gold text-sm font-black text-ink">✓</span>}
-                          {variants && <img src={variants[f]} alt="" className="h-40 w-auto rounded-md border-2 border-ink object-contain tall:h-48" />}
-                          <span className="text-sm font-black normal-case text-ink">{f === "color" ? "colour" : "black & white"}</span>
+                          {variants && <img src={variants[f]} alt="" className="h-24 w-auto rounded-md border-2 border-ink object-contain" />}
+                          <span className="flex flex-col">
+                            <span className="text-xl font-black normal-case text-ink">{f === "color" ? "colour" : "black & white"}</span>
+                            <span className={cn("text-xs font-bold text-maroon", !on && "invisible")}>press to get my photo</span>
+                          </span>
                         </button>
                       );
                     })}
                   </div>
-                  <button onClick={() => void doShare()} className={cn(primary, "w-full", ring(reviewFocus === 0))}>
-                    Get my photo
-                  </button>
                   <HopeWithBubble mood="happy" size={270} text="colour or black & white?" className="-ml-20 mt-4 hidden wide:block tall:block" />
                 </>
               ) : (
@@ -988,6 +989,18 @@ export default function App() {
           </div>
         )}
 
+
+        {/* operator only (laptop mouse / S key): skip the QR timer. tabIndex -1 + not in the clicker's options,
+            so the clicker can never land on it. Hidden while the upload runs. */}
+        {step === "share" && !uploading && (
+          <button
+            tabIndex={-1}
+            onClick={finish}
+            className="fixed bottom-4 left-6 z-30 flex items-center gap-2 rounded-full border-2 border-ink bg-cream/90 px-4 py-2 text-sm font-bold text-ink shadow-[3px_3px_0_var(--ink)] hover:bg-cream"
+          >
+            <SkipForward className="h-4 w-4" /> skip
+          </button>
+        )}
 
         {/* the camera sits above the middle of the screen */}
         {(step === "frame" || step === "shoot") && (
@@ -1140,4 +1153,24 @@ function FrameThumb({ frame, layout }: { frame: FrameStyle; layout: Layout }) {
   }, [frame, layout]);
   const S = sheetFor(layout, frame);
   return <canvas ref={ref} className="h-32 w-auto rounded tall:h-28" style={{ aspectRatio: `${S.w} / ${S.h}` }} />;
+}
+
+/** Start screen: happy Hope left of the clicker drawing, her bubble (up-left of her) switching between a hello and a nudge. */
+const START_LINES = ["hi, i'm hope!", "come on, press the rectangle button on your clicker!"];
+function StartHope() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => (n + 1) % START_LINES.length), 3500);
+    return () => clearInterval(t);
+  }, []);
+  const size = 300;
+  return (
+    <div className="pointer-events-none relative ml-24 self-start" style={{ width: size, height: size }}>
+      <Hope mood="happy" size={size} />
+      {/* anchored at the bubble's bottom-right (the tail), so longer text grows up/left, away from Hope */}
+      <div className="hope-bubble-left absolute z-10" style={{ right: size * 0.56, bottom: size * 0.48 }}>
+        <HopeSays key={i} side="bottomRight" className="w-60 max-w-none text-lg">{START_LINES[i]}</HopeSays>
+      </div>
+    </div>
+  );
 }

@@ -373,8 +373,9 @@ Webcam acceptance: 4/4 captures at the expected resolution, preview frames retur
   (`os.execv`, same PID → caffeinate/trap OK; max once per 2 min) when macOS has the camera again. Screen: frame step
   polls status while the camera is missing + "reconnect camera" button (`POST /api/camera/reconnect`, ■ on clicker).
   Restart verified (same PID, server back in ~3 s). Real Sony re-plug not yet observed.
-- [x] Review: big colour / B&W tiles (both versions pre-rendered), clicker focus starts on the tiles; picking one jumps
-  to "get my photo".
+- [x] Review (2026-12-05): colour (top) / B&W (bottom) buttons ARE the choice — no "get my photo" button. Highlight (▲▼) or mouse
+  hover previews that style on the big picture; ■ / click picks it and goes straight to the QR (`doShare(pick)`).
+  QR screen: small mouse-only "skip" button bottom-left (tabIndex -1, not a clicker option) + S key → start.
 - [x] Feedback round (2026-12-02): clicker guide screen REMOVED; start screen shows the clicker drawing with "■ press to
   start" (`BoothBits.tsx` → `ClickerLegend`). Layout + frame lists are vertical (▲▼ = up/down, ■ = choose) with the
   legend beside them. Layouts = A, B, C only. Visible `StepTimer`s: `booth.choose_seconds` (15) on layout and on frame

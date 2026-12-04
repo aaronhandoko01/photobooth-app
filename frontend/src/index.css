@@ -119,8 +119,12 @@ body { margin: 0; background: var(--maroon); }
 @keyframes hope-says { 0%, 100% { transform: rotate(-2deg) translateY(0); } 50% { transform: rotate(2deg) translateY(-5px); } }
 .hope-bubble { transform-origin: 10% 100%; animation: hope-bubble 3.2s ease-in-out infinite; }
 @keyframes hope-bubble { 0%, 100% { transform: rotate(-7deg) translateY(0); } 50% { transform: rotate(-3deg) translateY(-4px); } }
+/* mirror of .hope-bubble for a bubble up-LEFT of Hope (start screen) */
+.hope-bubble-left { transform-origin: 90% 100%; animation: hope-bubble-left 3.2s ease-in-out infinite; }
+@keyframes hope-bubble-left { 0%, 100% { transform: rotate(-7deg) translateY(0); } 50% { transform: rotate(-3deg) translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) {
   .hope-bubble { animation: none; transform: rotate(-6deg); }
+  .hope-bubble-left { animation: none; transform: rotate(-6deg); }
   .hope-says { animation: none; }
   .hope-float, .hope-happy, .hope-excited, .hope-curious, .hope-breathe, .hope-sad, .hope-tremble, .hope-halo, .hope-particle { animation: none; }
 }
@@ -135,3 +139,12 @@ body { margin: 0; background: var(--maroon); }
   50% { box-shadow: 4px 4px 0 var(--ink), 0 0 0 14px color-mix(in srgb, var(--gold) 0%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) { .look-here { animation: none; } }
+
+/* start screen: the clicker drawing's ■ key "gets pressed" + glows */
+.clicker-press { animation: clicker-press 1.6s ease-in-out infinite; }
+@keyframes clicker-press {
+  0%, 55%, 100% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 85%, transparent); }
+  65% { transform: scale(.86); box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 70%, transparent); }
+  85% { transform: scale(1); box-shadow: 0 0 0 22px color-mix(in srgb, var(--gold) 0%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .clicker-press { animation: none; } }
