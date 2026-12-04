@@ -1,0 +1,7 @@
+# Booth timers, in seconds. Edit, save, then refresh the booth screen (Cmd+R). No restart needed.
+
+choose_seconds: 60      # ONE timer for "choose your layout" + "choose your frame" together.
+                        # Time up = take the highlighted option and start shooting.
+                        # Going back to the layouts doesn't reset it: it keeps counting.
+countdown_seconds: 5    # countdown on the camera preview before EACH photo (5, 4, 3, 2, 1, snap)
+qr_seconds: 15          # time to scan the QR code, then back to the start screen

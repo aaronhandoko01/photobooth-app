@@ -1,0 +1,61 @@
+# Photobooth configuration. Paths are relative to this file. Restart the backend after editing.
+
+event_name: "Test Event"          # Drive subfolder name; also the strip subtitle unless theme.subtitle is set
+
+theme:                            # text baked into the themed frames → re-run scripts/build_frames.py after changing
+  title: "Christmas"              # big title (first letter becomes the script capital)
+  kicker: "Merry"                 # small word above the title on some frames
+  subtitle: ""                    # e.g. your church / event name; blank = event_name
+  date: ""                        # e.g. "24 December 2026"; blank = the day you build the frames
+
+camera:
+  source: webcam                  # mock | webcam | gphoto2
+  mirror: false                   # flip left/right (preview + photo). Toggle on the frame screen / key M
+  webcam_name: "ILCE-7CM2"         # pick the camera by name (Sony A7C II in USB Streaming); blank = use webcam_index
+  webcam_index: auto              # auto = first camera with a real (non-black) image; or a number 0, 1, 2...
+                                  # order changes when an iPhone (Continuity Camera) / capture card is connected
+  preview: true                   # live preview on screen (set false for gphoto2 until live view is verified)
+
+screen:
+  orientation: landscape          # landscape | right | left (portrait monitor: app rotated 90° right/left).
+                                  # Also switchable on screen (rotate button, top-right, or press O).
+                                  # If you rotate the display in macOS System Settings instead, leave this
+                                  # on landscape: the booth sees the tall screen and uses the portrait layout.
+
+booth:
+  photo_count: 4
+  countdown_seconds: 5            # fallback only — timers live in timer_system.yaml
+  choose_seconds: 60              # fallback only — timers live in timer_system.yaml
+  qr_seconds: 20                  # fallback only — timers live in timer_system.yaml
+  show_photo_seconds: 1.5         # how long each shot is shown after capture
+  auto_reset_seconds: 60          # share screen -> welcome
+  min_free_gb: 2                  # refuse to start a session below this
+
+strip:
+  width: 600                      # 2x6 in @ 300 DPI
+  height: 1800
+  footer: "{event} · {date}"
+
+server:
+  port: 8000
+  lan_ip: ""                      # blank = auto-detect; used for the offline QR fallback
+
+keys:                             # KeyboardEvent.key values; check yours at http://127.0.0.1:8000/#diag
+  # Clicker:  ▲ up = previous option (like Shift+Tab) · ▼ down = next option (like Tab) · ■ square = confirm.
+  next: ["ArrowDown", "PageDown", "ArrowRight"]            # move the highlight to the next option
+  prev: ["ArrowUp", "PageUp", "ArrowLeft", "b", "B", "."]  # previous option (b / . = "blank screen" button)
+  confirm: ["Tab", "Enter", " ", "F5"]                     # press the highlighted option
+  cancel: ["Escape"]                # press twice within 2 s to cancel a session
+
+drive:
+  enabled: true
+  # Folder you made in Drive (the ID from its URL). The app creates its own
+  # "Photobooth (app)" folder inside it, or in My Drive if Google refuses
+  # (then drag it into this folder once). Sign in with the booth Gmail account.
+  target_folder_id: "1TOfTGk090Aw1vjnE4K6f_gfkz8RQbLem"   # changed 2026-11-28 (was 1iEgbvlcrBsTd9RzT3LU3RcTdrJfeqVt7)
+  app_folder_name: "Photobooth (app)"
+  qr_link: view                        # view = QR opens the Drive page (iPhone: share → save to Photos) · download = phone downloads the file (iPhone puts it in Files, not Photos)
+  credentials_file: credentials.json   # OAuth Desktop client from Google Cloud (git-ignored)
+  token_file: token.json               # created on first login (git-ignored)
+  state_file: drive_state.json         # remembers the app folder IDs (git-ignored)
+  timeout_seconds: 30

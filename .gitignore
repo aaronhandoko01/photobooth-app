@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+output/
+node_modules/
+*.mjpg
+token.json
+credentials.json
+.DS_Store
+drive_state.json
+frontend/dist/
+camera_choice.json
+display.json
+booth_settings.json
+.pytest_cache/
+*.tsbuildinfo
+.env
+.claude/settings.local.json

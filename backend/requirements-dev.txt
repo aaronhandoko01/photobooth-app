@@ -1,0 +1,2 @@
+# Only needed to (re)build frame PNGs: scripts/build_frames.py (uses your installed Google Chrome)
+playwright>=1.48
